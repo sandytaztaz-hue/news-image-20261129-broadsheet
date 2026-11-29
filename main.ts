@@ -236,7 +236,12 @@ const ALSO: Also[] = [
   { n: 43, reg: 'EA', head: 'HONG KONG ALIGNS LAWS', deck: 'Laws move closer to the mainland.', src: 'United News' },
   { n: 44, reg: 'SEA', head: 'LURED TO RUSSIA', deck: 'Filipinos lured by cleaning jobs.', src: 'United News' },
 ];
-// map pins (FIX: 7 + 13 fully inside the map area, y 924..963)
+// Map pins — Sand-ordered v1 fixes, kept as-is:
+//  * pins 7 (Vienna) and 13 (London) sit fully inside the map frame
+//    (frame x 10..510, y 924..963; every pin centre stays in that box
+//    with its r=7 disc clear of the border).
+//  * story numbers 1-44 are drawn in their region colour everywhere
+//    they appear — hero badges, map legend, ALSO list — via REGION[reg].
 const PINS: [number, number, string][] = [
   [236, 936, 'EU'], [331, 934, 'ME'], [140, 934, 'NA'], [83, 934, 'NA'],
   [280, 942, 'EU'], [306, 932, 'EU'], [320, 946, 'EU'], [139, 950, 'LA'],
@@ -501,7 +506,9 @@ function mapSection() {
   hline(522, 924, 492, 1, INK); hline(522, 963, 492, 1, INK);
   const leg1: [string, string][] = [['1', 'MADRID'], ['2', 'LUSAIL'], ['3', 'CAPE CANAVERAL'], ['4', 'VANDENBERG'], ['5', 'VALENCIA'], ['6', 'BOLOGNA'], ['7', 'VIENNA']];
   const leg2: [string, string][] = [['8', 'QUITO'], ['9', 'SYDNEY'], ['10', 'MANILA'], ['11', 'DHAKA'], ['12', 'NAIROBI'], ['13', 'LONDON']];
-  const pinReg: Record<string, string> = { '1': 'EU', '2': 'ME', '3': 'NA', '4': 'NA', '5': 'EU', '6': 'EU', '7': 'EU', '8': 'LA', '9': 'OC', '10': 'SEA', '11': 'SA', '12': 'AF', '13': 'EU' };
+  // Pin numbers match PINS order (pin i+1 is PINS[i]), so derive the
+  // legend's region lookup from PINS instead of repeating the table.
+  const pinReg: Record<string, string> = Object.fromEntries(PINS.map(([, , reg], i) => [String(i + 1), reg]));
   let pen = 530;
   for (const [n, name] of leg1) {
     pen = drawText(n + ' ', pen, 934, 9.5, 'serifB', REGION[pinReg[n]]);
