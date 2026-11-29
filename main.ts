@@ -538,7 +538,7 @@ function sceneSpain(x0: number): void {
   // ballot box
   fillRect(x0 + 100, 176, 52, 29, WHITE);
   strokeRect(x0 + 100, 176, 52, 29, INK, 1);
-  fillRect(x0 + 112, 173, 28, 3, INK);
+  fillRect(x0 + 112, 176, 28, 3, INK);
   fillCircle(x0 + 126, 191, 8, RED);
   resetClip();
 }
@@ -559,6 +559,8 @@ function sceneLusail(x0: number): void {
   for (const [cxx, col] of cars) {
     fillRect(x0 + cxx, 184, 34, 8, col);
     fillRect(x0 + cxx + 10, 178, 13, 6, col);
+    fillCircle(x0 + cxx + 16, 181, 2.5, WHITE);
+    fillRect(x0 + cxx + 31, 179, 4, 11, col);
     fillCircle(x0 + cxx + 7, 193, 4, INK);
     fillCircle(x0 + cxx + 27, 193, 4, INK);
   }
