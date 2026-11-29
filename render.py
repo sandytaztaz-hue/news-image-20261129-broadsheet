@@ -154,8 +154,10 @@ def illo_canaveral(x, y, w, h):
     d.polygon([(rx - 5, y + 40), (rx, y + 32), (rx, y + 40)], fill=RED)
     d.polygon([(rx + 13, y + 40), (rx + 8, y + 32), (rx + 8, y + 40)], fill=RED)
     d.polygon([(rx + 1, y + 40), (rx + 7, y + 40), (rx + 4, y + 52)], fill=(255, 180, 60))
-    # Earth curve
-    d.pieslice([x - 60, y + h - 26, x + w + 60, y + h + 60], 180, 360, fill=(60, 120, 200))
+    # Earth curve — pieslice box kept flush with the illustration edges so no
+    # blue fill can bleed below the art into the red stat bar or the gaps
+    # between hero cards (the old box stuck out 60px on every side).
+    d.pieslice([x, y + h - 26, x + w, y + h + 26], 180, 360, fill=(60, 120, 200))
 
 def illo_strip(kind, x, y, w, h):
     """Small illustrated header strip for medium cards (h ~19)."""
@@ -386,9 +388,9 @@ def map_band(y, h):
     text(mx + 4, y + 2, "WHERE IT HAPPENED", SNB(11))
     # pins: (num, region, x, y) — fanned so none overlap; leader line to true spot
     pins = [
-        (1, "EUROPE", 330, 22, 318, 16), (2, "MID. EAST", 408, 34, 396, 30),
+        (1, "EUROPE", 342, 30, 318, 16), (2, "MID. EAST", 408, 34, 396, 30),
         (3, "N. AMERICA", 128, 44, 128, 44), (4, "N. AMERICA", 52, 36, 52, 36),
-        (5, "EUROPE", 322, 34, 316, 30), (6, "EUROPE", 352, 26, 344, 22),
+        (5, "EUROPE", 322, 34, 316, 30), (6, "EUROPE", 362, 32, 344, 22),
         (7, "EUROPE", 368, 16, 360, 14), (8, "LATIN AM.", 168, 56, 168, 56),
         (9, "OCEANIA", 592, 66, 592, 66), (10, "SE ASIA", 540, 46, 532, 42),
         (11, "S. ASIA", 490, 38, 482, 34), (12, "AFRICA", 348, 58, 348, 58),
@@ -404,23 +406,25 @@ def map_band(y, h):
     rect(lx, y, lw, h, PAPER, outline=INK, width=1)
     ly = y + 4
     text(lx + 6, ly, "PINS ARE NUMBERED STORIES \u2014 COLOURS ARE REGIONS", SNB(9))
-    ly += 13
+    ly += 11
     pinlist = ("1 MADRID \u00b7 2 LUSAIL \u00b7 3 CAPE CANAVERAL \u00b7 4 VANDENBERG \u00b7 "
                "5 VALENCIA \u00b7 6 BOLOGNA \u00b7 7 VIENNA \u00b7 8 QUITO \u00b7 9 SYDNEY \u00b7 "
                "10 MANILA \u00b7 11 DHAKA \u00b7 12 NAIROBI \u00b7 13 LONDON")
     for ln in wrap(SR(10), pinlist, lw - 12):
         text(lx + 6, ly, ln, SR(10))
-        ly += 12
-    ly += 2
+        ly += 11
+    ly += 1
     sw = SNB(8)
     names = list(REGION_COLOURS.keys())
+    # legend rows tightened (was 14) so the second row clears the box bottom
+    # edge instead of being sliced by it
     for row in range(2):
         sx = lx + 6
         for name in names[row * 5:(row + 1) * 5]:
             rect(sx, ly, 10, 10, REGION_COLOURS[name])
             text(sx + 13, ly + 1, name, sw)
             sx += 13 + int(sw.getlength(name)) + 10
-        ly += 14
+        ly += 13
     return y + h
 
 # ---------------------------------------------------------------- mediums
@@ -567,7 +571,7 @@ def also_item(x, y, col_w, num, head, deck, source):
 
 def also_block(y):
     text(M, y, "ALSO ON SUNDAY \u2014 31 MORE DATED STORIES", SB(15))
-    y += 18
+    y += 15
     col_w = (CW - 16) // 2
     row_h = 11.8
     for i, item in enumerate(ALSO):
@@ -619,17 +623,23 @@ def main():
     px = M + 3 * (hw + gap)
     pw = W - M - px
     numbers_panel(px, hy, pw, hh)
-    y = hy + hh + 4
+    y = hy + hh + 3
     y = map_band(y, 78)
-    y += 4
+    y += 2
     mw, mh, mgap = 196, 102, 5
     for row in range(2):
         for col in range(5):
             medium_card(M + col * (mw + mgap), y + row * (mh + 6),
                         mw, mh, MEDIUMS[row * 5 + col])
-    y += 2 * mh + 6 + 4
+    y += 2 * mh + 6 + 2
     y = also_block(y)
-    y += 4
+    # separator box above DATE CHECK — a ruled box with breathing space on
+    # both sides so the footer reads as its own block, not a continuation
+    # of the ALSO list (gaps above/below were tightened elsewhere to pay
+    # for it, so the page bottom stays where it was)
+    y += 3
+    rect(M, y, CW, 6, PAPER, outline=INK, width=1)
+    y += 6 + 3
     y = footer(y)
     print("final y =", y, "bottom margin =", H - y)
     for w in WARN:

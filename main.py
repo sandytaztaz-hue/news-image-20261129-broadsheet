@@ -10,7 +10,7 @@ import hashlib
 import os
 import shutil
 import sys
-EXPECTED_SHA256 = "b35a184d97cd81ef1ede159463d316c31f4c9495c1ebee18cf3ca5fe26e8378a"
+EXPECTED_SHA256 = "32c3c1a3b6f487bcf05d832b5dc4a9b690bb4c1cc7a36d80b21c3392e6e74b3e"
 IMAGE_NAME = "entry.png"
 CHUNK = 1024 * 1024
 def fail(message):
