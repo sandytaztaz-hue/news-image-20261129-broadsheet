@@ -1,28 +1,21 @@
 #!/usr/bin/env python3
 """Sum 29 broadsheet entrypoint (Python 3.13, standard library only).
-
 The image is rendered at build time with real TrueType fonts
 (PIL + DejaVu Serif/Sans and Liberation Serif Italic) and shipped in
 this repository as entry.png. At runtime this program only verifies
 that file against its embedded SHA-256 and copies it to the output
 directory. No rendering, no fonts and no network at runtime.
 """
-
 import hashlib
 import os
 import shutil
 import sys
-
 EXPECTED_SHA256 = "b16985befc33ee8bf4e9b406720ecdc3ca74b6523dee168e690f97cb7f709470"
 IMAGE_NAME = "entry.png"
 CHUNK = 1024 * 1024
-
-
 def fail(message):
     print("main.py: " + message, file=sys.stderr)
     return 1
-
-
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     source = os.path.join(here, IMAGE_NAME)
@@ -48,7 +41,5 @@ def main():
     shutil.copyfile(source, target)
     print("wrote " + target + " (" + str(os.path.getsize(target)) + " bytes)")
     return 0
-
-
 if __name__ == "__main__":
     sys.exit(main())
