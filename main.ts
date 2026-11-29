@@ -68,51 +68,53 @@ function rectOutline(x: number, y: number, w: number, h: number, c: any): void {
   vline(x + w - 1, y, h, c);
 }
 
-// Even-odd scanline fill. pts is a flat [x0,y0,x1,y1,...] list; multiple
-// contours are passed as one array with a NaN separator pair between them.
-function fillPoly(pts: any, c: any): void {
-  let minY = 1e9;
-  let maxY = -1e9;
-  for (let i = 1; i < pts.length; i += 2) {
-    if (isNaN(pts[i])) continue;
-    if (pts[i] < minY) minY = pts[i];
-    if (pts[i] > maxY) maxY = pts[i];
+// Scanline fill (even-odd rule). A polygon is a flat list of coordinates,
+// [x0,y0,x1,y1,...]; separate contours in one call are divided by a pair
+// of NaN values. Every edge is collected once, then each scanline is
+// filled between successive edge crossings.
+function fillPoly(poly: any, col: any): void {
+  let top = 1e9;
+  let bot = -1e9;
+  for (let i = 1; i < poly.length; i += 2) {
+    if (isNaN(poly[i])) continue;
+    if (poly[i] < top) top = poly[i];
+    if (poly[i] > bot) bot = poly[i];
   }
-  const y0 = Math.max(0, Math.floor(minY));
-  const y1 = Math.min(H - 1, Math.ceil(maxY));
-  const edges: any = [];
-  let start = 0;
-  const n = pts.length;
-  for (let i = 0; i <= n; i += 2) {
-    const isEnd = i >= n || isNaN(pts[i]);
-    if (isEnd) {
-      const end = i - 2;
-      for (let j = start; j <= end; j += 2) {
-        const k = j + 2 > end ? start : j + 2;
-        const x1 = pts[j];
-        const y1v = pts[j + 1];
-        const x2 = pts[k];
-        const y2v = pts[k + 1];
-        if (y1v !== y2v) edges.push([x1, y1v, x2, y2v]);
+  const yFirst = Math.max(0, Math.floor(top));
+  const yLast = Math.min(H - 1, Math.ceil(bot));
+  const segs: any = [];
+  let segStart = 0;
+  const total = poly.length;
+  for (let i = 0; i <= total; i += 2) {
+    const cut = i >= total || isNaN(poly[i]);
+    if (cut) {
+      const segEnd = i - 2;
+      for (let j = segStart; j <= segEnd; j += 2) {
+        const k = j + 2 > segEnd ? segStart : j + 2;
+        const ax = poly[j];
+        const ay = poly[j + 1];
+        const bx = poly[k];
+        const by = poly[k + 1];
+        if (ay !== by) segs.push([ax, ay, bx, by]);
       }
-      start = i + 2;
+      segStart = i + 2;
     }
   }
-  for (let y = y0; y <= y1; y++) {
-    const yc = y + 0.5;
-    const xs: any = [];
-    for (let e = 0; e < edges.length; e++) {
-      const ed = edges[e];
-      if ((ed[1] > yc) !== (ed[3] > yc)) {
-        const t = (yc - ed[1]) / (ed[3] - ed[1]);
-        xs.push(ed[0] + t * (ed[2] - ed[0]));
+  for (let y = yFirst; y <= yLast; y++) {
+    const mid = y + 0.5;
+    const hits: any = [];
+    for (let e = 0; e < segs.length; e++) {
+      const sg = segs[e];
+      if ((sg[1] > mid) !== (sg[3] > mid)) {
+        const f = (mid - sg[1]) / (sg[3] - sg[1]);
+        hits.push(sg[0] + f * (sg[2] - sg[0]));
       }
     }
-    xs.sort((a: number, b: number) => a - b);
-    for (let k = 0; k + 1 < xs.length; k += 2) {
-      const xa = Math.max(0, Math.ceil(xs[k] - 0.5));
-      const xb = Math.min(W - 1, Math.floor(xs[k + 1] - 0.5));
-      for (let x = xa; x <= xb; x++) setPx(x, y, c);
+    hits.sort((a: number, b: number) => a - b);
+    for (let k = 0; k + 1 < hits.length; k += 2) {
+      const xFirst = Math.max(0, Math.ceil(hits[k] - 0.5));
+      const xLast = Math.min(W - 1, Math.floor(hits[k + 1] - 0.5));
+      for (let x = xFirst; x <= xLast; x++) setPx(x, y, col);
     }
   }
 }
@@ -321,28 +323,28 @@ function drawLines(fontTag: string, lines: any, x: number, firstBaselineY: numbe
   return y - pitch;
 }
 
-// Draw a bold plus sign manually (two thick bars) centred in the given
-// advance box, vertically centred on capMidY. Used for the subhead "+",
-// whose italic glyph outline renders as a bare "I".
-function drawPlus(x: number, advW: number, capTopY: number, capBotY: number, c: any): void {
-  const cx = x + advW / 2;
-  const cy = (capTopY + capBotY) / 2;
-  const half = (capBotY - capTopY) * 0.42;
-  const th = Math.max(2, Math.round((capBotY - capTopY) * 0.22));
-  fillRect(Math.round(cx - th / 2), Math.round(cy - half), th, Math.round(half * 2), c);
-  fillRect(Math.round(cx - half), Math.round(cy - th / 2), Math.round(half * 2), th, c);
+// A chunky plus sign built from two bars, centred in its slot and on the
+// cap-height middle. The subhead "+" is drawn this way because the italic
+// plus glyph comes out looking like a plain "I".
+function drawPlus(x: number, slotW: number, topY: number, botY: number, col: any): void {
+  const cx = x + slotW / 2;
+  const cy = (topY + botY) / 2;
+  const arm = (botY - topY) * 0.42;
+  const bar = Math.max(2, Math.round((botY - topY) * 0.22));
+  fillRect(Math.round(cx - bar / 2), Math.round(cy - arm), bar, Math.round(arm * 2), col);
+  fillRect(Math.round(cx - arm), Math.round(cy - bar / 2), Math.round(arm * 2), bar, col);
 }
 
-// Small filled tag: coloured rect + white bold sans text, vertically centred.
+// Small filled status tag: a coloured chip with white bold sans text.
 function tagWidth(text: string, size: number): number {
   return textWidth("AB", text, size) + 10;
 }
 
-function drawTag(text: string, x: number, y: number, h: number, bg: any, size: number): number {
-  const pad = 5;
-  const w = textWidth("AB", text, size) + pad * 2;
-  fillRect(x, y, w, h, bg);
-  drawText("AB", text, x + pad, y + h / 2 + size * 0.36, size, WHITE);
+function drawTag(text: string, x: number, y: number, h: number, fill: any, size: number): number {
+  const inset = 5;
+  const w = textWidth("AB", text, size) + inset * 2;
+  fillRect(x, y, w, h, fill);
+  drawText("AB", text, x + inset, y + h / 2 + size * 0.36, size, WHITE);
   return w;
 }
 // Part 3: story data, header sections, hero cards, numbers panel.
