@@ -548,9 +548,11 @@ const CHIPS: [keyof typeof REG, string, number][] = [
 // map pins (x, y) — pins 7 Vienna and 13 London placed INSIDE the frame
 const PINS: [number, number, number][] = [
   [1, 236, 933], [2, 330, 921], [3, 140, 919], [4, 82, 917], [5, 275, 935],
-  [6, 293, 923], [7, 306, 913], [8, 139, 949], [9, 468, 958], [10, 435, 926],
-  [11, 394, 938], [12, 306, 950], [13, 246, 918],
+  [6, 293, 923], [7, 258, 942], [8, 139, 949], [9, 468, 958], [10, 435, 926],
+  [11, 394, 938], [12, 306, 950], [13, 215, 932],
 ];
+// pin regions — each pin disc + legend number uses its story's region colour
+const PINREG: (keyof typeof REG)[] = ["EUROPE", "MIDEAST", "NAMERICA", "NAMERICA", "EUROPE", "EUROPE", "GLOBAL", "LATINAM", "OCEANIA", "SEASIA", "SASIA", "AFRICA", "EUROPE"];
 
 // ---- illustrations (flat, detailed, recognizable scenes) ----
 function sceneSpain(cv: Canvas, x: number, y: number, w: number, h: number) {
@@ -814,7 +816,7 @@ function drawPage(cv: Canvas) {
   for (const [n, px, py] of PINS) {
     cv.disc(px, py, 7, RED);
     cv.disc(px, py, 7, INK);
-    cv.disc(px, py, 5.5, RED);
+    cv.disc(px, py, 5.5, REG[PINREG[n - 1]]);
     drawTextC(cv, SB, 9, px, py + 3, String(n), WHITE);
   }
   // legend
@@ -823,7 +825,9 @@ function drawPage(cv: Canvas) {
   const leg = ["1 MADRID", "2 LUSAIL", "3 CAPE CANAVERAL", "4 VANDENBERG", "5 VALENCIA", "6 BOLOGNA", "7 VIENNA", "8 QUITO", "9 SYDNEY", "10 MANILA", "11 DHAKA", "12 NAIROBI", "13 LONDON"];
   for (let i = 0; i < leg.length; i++) {
     const c = i % 4, r = Math.floor(i / 4);
-    drawText(cv, SR, 10, lx + c * 123, 928 + r * 11, leg[i], INK);
+    const numS = String(i + 1);
+    drawText(cv, SB, 10, lx + c * 123, 928 + r * 11, numS, REG[PINREG[i]]);
+    drawText(cv, SR, 10, lx + c * 123 + textWidth(SB, 10, numS) + 3, 928 + r * 11, leg[i].slice(numS.length + 1), INK);
   }
   // footer — one continuous 3-line paragraph at 12px, labels bold
   cv.rect(10, 972, 1004, 1, INK);
