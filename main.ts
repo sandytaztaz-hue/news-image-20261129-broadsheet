@@ -523,6 +523,22 @@ const ALSO = [
   [44, "LURED TO RUSSIA", "Filipinos lured by cleaning jobs.", "United News"],
 ];
 
+// Region of each ALSO story (14-44), by the story's country — drives the
+// ALSO item-number colour (same scheme as the region chips).
+const ALSO_REGION = {
+  14: REGIONS.EUROPE, 15: REGIONS.NAMERICA, 16: REGIONS.NAMERICA,
+  17: REGIONS.NAMERICA, 18: REGIONS.NAMERICA, 19: REGIONS.NAMERICA,
+  20: REGIONS.NAMERICA, 21: REGIONS.SEASIA, 22: REGIONS.GLOBAL,
+  23: REGIONS.MIDEAST, 24: REGIONS.SEASIA, 25: REGIONS.SEASIA,
+  26: REGIONS.SEASIA, 27: REGIONS.SEASIA, 28: REGIONS.SEASIA,
+  29: REGIONS.SEASIA, 30: REGIONS.SEASIA, 31: REGIONS.SEASIA,
+  32: REGIONS.SASIA, 33: REGIONS.SASIA, 34: REGIONS.AFRICA,
+  35: REGIONS.AFRICA, 36: REGIONS.AFRICA, 37: REGIONS.EUROPE,
+  38: REGIONS.EUROPE, 39: REGIONS.AFRICA, 40: REGIONS.LATAM,
+  41: REGIONS.GLOBAL, 42: REGIONS.NAMERICA, 43: REGIONS.EASIA,
+  44: REGIONS.SEASIA,
+};
+
 const PINS = [
   // n, name, lon, lat, region, display offset dx, dy (px from true point)
   [1, "MADRID", -3.7, 40.4, REGIONS.EUROPE, -18, 10],
@@ -531,13 +547,13 @@ const PINS = [
   [4, "VANDENBERG", -120.6, 34.7, REGIONS.NAMERICA, -10, -8],
   [5, "VALENCIA", -0.4, 39.5, REGIONS.EUROPE, 16, 12],
   [6, "BOLOGNA", 11.3, 44.5, REGIONS.EUROPE, 18, 2],
-  [7, "VIENNA", 16.4, 48.2, REGIONS.EUROPE, 12, -12],
+  [7, "VIENNA", 16.4, 48.2, REGIONS.EUROPE, -10, -6],
   [8, "QUITO", -78.5, -0.2, REGIONS.LATAM, -12, 8],
   [9, "SYDNEY", 151.2, -33.9, REGIONS.OCEANIA, 0, 2],
   [10, "MANILA", 121.0, 14.6, REGIONS.SEASIA, 8, -8],
   [11, "DHAKA", 90.4, 23.8, REGIONS.SASIA, 10, 8],
   [12, "NAIROBI", 36.8, -1.3, REGIONS.AFRICA, -4, 10],
-  [13, "LONDON", -0.1, 51.5, REGIONS.EUROPE, -14, -10],
+  [13, "LONDON", -0.1, 51.5, REGIONS.EUROPE, -14, -4],
 ];
 
 const FOOTER_A =
@@ -1096,7 +1112,7 @@ function drawAlso() {
     for (const [n, headline, deck, src] of items) {
       const lines = flowRich(
         [
-          { f: "AB", s: 12.5, c: INK, t: n + ". " },
+          { f: "AB", s: 12.5, c: ALSO_REGION[n].color, t: n + ". " },
           { f: "SB", s: 12.5, c: INK, t: headline },
           { f: "SR", s: 12.5, c: INK, t: " — " },
           { f: "SR", s: 12.5, c: INK, t: deck },
