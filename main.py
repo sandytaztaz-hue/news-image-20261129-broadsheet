@@ -39,6 +39,11 @@ def main():
             digest.update(block)
     if digest.hexdigest() != EXPECTED_SHA256:
         return fail("SHA-256 mismatch for " + IMAGE_NAME)
+    if os.path.getsize(source) > 1024 * 1024:
+        return fail(IMAGE_NAME + " is over the 1 MiB limit")
+    with open(source, "rb") as handle:
+        if handle.read(8) != b"\x89PNG\r\n\x1a\n":
+            return fail(IMAGE_NAME + " is not a PNG file")
     os.makedirs(out_dir, exist_ok=True)
     shutil.copyfile(source, target)
     print("wrote " + target + " (" + str(os.path.getsize(target)) + " bytes)")
