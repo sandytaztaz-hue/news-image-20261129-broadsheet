@@ -539,19 +539,19 @@ const ALSO: any[] = [
 // Map pins: story number, place, lon, lat, region key.
 // Badge offsets (dx, dy in px from the true map point) fan the Europe cluster out.
 const PINS: any[] = [
-  { n: 1, place: "MADRID", lon: -3.7, lat: 40.4, region: "EUROPE", dx: -30, dy: 18 },
+  { n: 1, place: "MADRID", lon: -3.7, lat: 40.4, region: "EUROPE", dx: -32, dy: 20 },
   { n: 2, place: "LUSAIL", lon: 51.5, lat: 25.4, region: "MIDEAST", dx: 16, dy: -14 },
   { n: 3, place: "CAPE CANAVERAL", lon: -80.6, lat: 28.4, region: "NAMER", dx: -14, dy: 10 },
   { n: 4, place: "VANDENBERG", lon: -120.6, lat: 34.7, region: "NAMER", dx: -16, dy: -14 },
   { n: 5, place: "VALENCIA", lon: -0.4, lat: 39.5, region: "EUROPE", dx: 8, dy: 24 },
   { n: 6, place: "BOLOGNA", lon: 11.3, lat: 44.5, region: "EUROPE", dx: 24, dy: 2 },
-  { n: 7, place: "VIENNA", lon: 16.4, lat: 48.2, region: "EUROPE", dx: 34, dy: -10 },
+  { n: 7, place: "VIENNA", lon: 16.4, lat: 48.2, region: "EUROPE", dx: 34, dy: -6 },
   { n: 8, place: "QUITO", lon: -78.5, lat: -0.2, region: "LATAM", dx: -26, dy: 20 },
   { n: 9, place: "SYDNEY", lon: 151.2, lat: -33.9, region: "OCEANIA", dx: 12, dy: 12 },
   { n: 10, place: "MANILA", lon: 121.0, lat: 14.6, region: "SEASIA", dx: 16, dy: 14 },
   { n: 11, place: "DHAKA", lon: 90.4, lat: 23.8, region: "SASIA", dx: 14, dy: -16 },
   { n: 12, place: "NAIROBI", lon: 36.8, lat: -1.3, region: "AFRICA", dx: 16, dy: 14 },
-  { n: 13, place: "LONDON", lon: -0.1, lat: 51.5, region: "EUROPE", dx: -30, dy: 6 },
+  { n: 13, place: "LONDON", lon: -0.1, lat: 51.5, region: "EUROPE", dx: -30, dy: 10 },
 ];
 
 // Rough region landmass polygons in [lon, lat] — stylised, drawn in the
@@ -778,8 +778,9 @@ function drawCygnus(x: number, y: number, w: number, h: number): void {
     line(tx - 5, y + h * 0.34 + k * 7, tx + 5, y + h * 0.3 + k * 7, [90, 95, 108]);
   }
   rect(tx - 8, y + h * 0.28, 16, 4, [90, 95, 108]);
-  // Falcon 9 + Cygnus, centre-right, climbing
-  rocket(x + w * 0.52, y + h * 0.1, 16, 40, WHITE);
+  // Falcon 9 + Cygnus, centre-right, climbing — drawn larger so the
+  // launch reads as the hero moment, not a thumbnail rocket
+  rocket(x + w * 0.5, y + h * 0.08, 20, 42, WHITE);
   // smoke puffs at the pad, kept inside the scene box
   disc(x + w * 0.2, y + h * 0.86, 5, [200, 200, 205]);
   disc(x + w * 0.3, y + h * 0.88, 5, [185, 185, 192]);
@@ -1261,7 +1262,7 @@ function drawMapBand(y0: number): void {
   // legend box
   rectOutline(672, my, 336, 106, INK, 1);
   const pinList = "1 MADRID \u00b7 2 LUSAIL \u00b7 3 CAPE CANAVERAL \u00b7 4 VANDENBERG \u00b7 5 VALENCIA \u00b7 6 BOLOGNA \u00b7 7 VIENNA \u00b7 8 QUITO \u00b7 9 SYDNEY \u00b7 10 MANILA \u00b7 11 DHAKA \u00b7 12 NAIROBI \u00b7 13 LONDON";
-  const pl = wrapText(pinList, FONT_SR, 10, 320, 0);
+  const pl = wrapText(pinList, FONT_SR, 10, 308, 0);
   let ly = my + 15;
   for (const ln of pl) {
     drawText(680, ly, ln, "sr", FONT_SR, 10, INK, 0, "l");
