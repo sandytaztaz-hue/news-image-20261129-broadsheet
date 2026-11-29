@@ -682,15 +682,15 @@ function drawSpain(x: number, y: number, w: number, h: number): void {
   rect(x + 12, y + 6, 26, 5, RED);
   rect(x + 12, y + 11, 26, 5, [250, 200, 40]);
   rect(x + 12, y + 16, 26, 5, RED);
-  // ballot box, centre
+  // ballot box, centre — drawn large so the vote reads at a glance
   const bx = x + w * 0.48;
-  const by = y + h * 0.34;
-  rect(bx - 24, by, 48, 30, WHITE);
-  rect(bx - 24, by, 48, 4, [220, 220, 224]);
-  rect(bx - 8, by + 1, 16, 3, [20, 20, 24]);
-  disc(bx, by + 17, 8, RED);
-  disc(bx, by + 17, 5, WHITE);
-  disc(bx, by + 17, 2, RED);
+  const by = y + h * 0.32;
+  rect(bx - 28, by, 56, 34, WHITE);
+  rect(bx - 28, by, 56, 4, [220, 220, 224]);
+  rect(bx - 9, by + 1, 18, 3, [20, 20, 24]);
+  disc(bx, by + 19, 9, RED);
+  disc(bx, by + 19, 6, WHITE);
+  disc(bx, by + 19, 2, RED);
   // ballot paper sliding into the slot
   fillPoly(
     [
